@@ -1,0 +1,18 @@
+{
+    "name": "xdsec/mroonga-index",
+    "type": "flarum-extension",
+    "description": "Indexing Flarum Post Search with Mroonga Engine",
+    "require": {
+        "flarum/core": "^1.0"
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "Mroonga Index",
+            "icon": {
+                "name": "fas fa-search",
+                "backgroundColor": "#0072e3",
+                "color": "#fff"
+            }
+        }
+    }
+}
