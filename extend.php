@@ -15,6 +15,12 @@ class ShadowPost extends Post
     protected $tableAlias = 'posts';
 }
 
+class ShadowDiscussion extends Discussion
+{
+    protected $table      = 'discussion_index';
+    protected $tableAlias = 'discussions';
+}
+
 // This class is taken and adapted from Flarum's FulltextGambit.php to work
 // with our ShadowPost model instead of the regular Post model.
 class FulltextGambit implements GambitInterface
@@ -33,7 +39,7 @@ class FulltextGambit implements GambitInterface
         $query   = $search->getQuery();
         $grammar = $query->getGrammar();
 
-        $discussionSubquery = Discussion::select('id')
+        $discussionSubquery = ShadowDiscussion::select('id')
             ->selectRaw('NULL as score')
             ->selectRaw('first_post_id as most_relevant_post_id')
             ->whereRaw('MATCH(' . $grammar->wrap('discussions.title') . ') AGAINST (? IN BOOLEAN MODE)', [$bit]);
