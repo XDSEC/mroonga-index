@@ -1,18 +1,22 @@
 <?php
 namespace XDSEC\Search;
 
-use Flarum\Discussion\Discussion;
 use Flarum\Discussion\Search\DiscussionSearcher;
 use Flarum\Extend;
-use Flarum\Post\Post;
 use Flarum\Search\GambitInterface;
 use Flarum\Search\SearchState;
 use Illuminate\Database\Query\Expression;
 
-class ShadowPost extends Post
+class Post extends \Flarum\Post\Post
 {
     protected $table      = 'post_index';
     protected $tableAlias = 'posts';
+}
+
+class Discussion extends \Flarum\Discussion\Discussion
+{
+    protected $table      = 'discussion_index';
+    protected $tableAlias = 'discussions';
 }
 
 // This class is taken and adapted from Flarum's FulltextGambit.php to work
@@ -42,7 +46,7 @@ class FulltextGambit implements GambitInterface
         // posts. Retrieve the collective relevance of each discussion's posts,
         // which we will use later in the order by clause, and also retrieve
         // the ID of the most relevant post.
-        $subquery = ShadowPost::whereVisibleTo($search->getActor())
+        $subquery = Post::whereVisibleTo($search->getActor())
             ->select('posts.discussion_id')
             ->selectRaw('SUM(MATCH(' . $grammar->wrap('posts.content') . ') AGAINST (?)) as score', [$bit])
             ->selectRaw('SUBSTRING_INDEX(GROUP_CONCAT(' . $grammar->wrap('posts.id') . ' ORDER BY MATCH(' . $grammar->wrap('posts.content') . ') AGAINST (?) DESC, ' . $grammar->wrap('posts.number') . '), \',\', 1) as most_relevant_post_id', [$bit])

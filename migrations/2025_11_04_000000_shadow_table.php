@@ -12,30 +12,7 @@ return [
             throw new Exception('mroonga search requires Mroonga storage engine to be enabled on the mysql/mariadb server.');
         }
 
-        $prefix = $conn->getTablePrefix();
-        $conn->unprepared("CREATE TABLE IF NOT EXISTS `{$prefix}post_index` LIKE {$prefix}posts;");
-        $conn->unprepared("ALTER TABLE `{$prefix}post_index` ENGINE = Mroonga;");
-        $conn->unprepared("INSERT IGNORE INTO `{$prefix}post_index` SELECT * FROM `{$prefix}posts`;");
-
-        $columns   = $conn->getSchemaBuilder()->getColumnListing("posts");
-        $cols      = implode(', ', array_map(fn($col) => "`{$col}`", $columns));
-        $newValues = implode(', ', array_map(fn($col) => "NEW.`{$col}`", $columns));
-
-        $conn->unprepared("DROP TRIGGER IF EXISTS `{$prefix}posts_ai`;");
-        $conn->unprepared(<<<SQL
-            CREATE TRIGGER `{$prefix}posts_ai` AFTER INSERT ON `{$prefix}posts`
-            FOR EACH ROW
-            INSERT INTO `{$prefix}post_index` ({$cols}) VALUES ({$newValues});
-        SQL);
-
-        $updatePairs = implode(', ', array_map(fn($col) => "`$col` = NEW.`$col`", $columns));
-
-        $conn->unprepared("DROP TRIGGER IF EXISTS `{$prefix}posts_au`;");
-        $conn->unprepared(<<<SQL
-            CREATE TRIGGER `{$prefix}posts_au` AFTER UPDATE ON `{$prefix}posts`
-            FOR EACH ROW
-            UPDATE `{$prefix}post_index` SET {$updatePairs} WHERE `id` = NEW.`id`;
-        SQL);
+        XDSEC\Search\create_shadow_table($conn, 'posts', 'post_index', true);
     },
     'down' => function (Builder $schema) {
         $conn = $schema->getConnection();
